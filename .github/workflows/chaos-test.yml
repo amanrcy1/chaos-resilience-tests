@@ -1,0 +1,38 @@
+name: Chaos Tests CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  typecheck:
+    name: TypeScript Compilation Check
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '18'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: TypeScript compilation check
+        run: npm run typecheck
+
+      # Note: Full chaos tests require Docker Compose services running.
+      # The CI pipeline validates that all TypeScript code compiles correctly.
+      # To run the full chaos test suite locally:
+      #   npm run chaos:up
+      #   npm run chaos:setup-proxies
+      #   npx ts-node tests/baseline.test.ts
+      #   npx ts-node tests/latency.test.ts
+      #   npx ts-node tests/connection-reset.test.ts
+      #   npx ts-node tests/bandwidth.test.ts

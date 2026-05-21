@@ -1,0 +1,29 @@
+{
+  "name": "chaos-resilience-tests",
+  "version": "1.0.0",
+  "description": "Chaos engineering and resilience testing with Docker Compose and Toxiproxy",
+  "scripts": {
+    "services:build": "docker-compose build",
+    "services:up": "docker-compose up -d",
+    "services:down": "docker-compose down",
+    "services:logs": "docker-compose logs -f",
+    "services:health": "curl -s http://localhost:3000/health && curl -s http://localhost:3001/health && curl -s http://localhost:3002/health",
+    "chaos:up": "docker-compose -f docker-compose.yml -f docker-compose.toxiproxy.yml up -d",
+    "chaos:down": "docker-compose -f docker-compose.yml -f docker-compose.toxiproxy.yml down",
+    "chaos:setup-proxies": "ts-node tests/helpers/setup-proxies.ts",
+    "test": "echo \"Tests require docker-compose services to be running. Run 'npm run chaos:up' first.\"",
+    "test:chaos": "ts-node --project tsconfig.json tests/helpers/setup-proxies.ts",
+    "typecheck": "tsc --noEmit",
+    "clean": "docker-compose -f docker-compose.yml -f docker-compose.toxiproxy.yml down -v --remove-orphans"
+  },
+  "keywords": ["chaos-engineering", "resilience-testing", "toxiproxy", "docker"],
+  "license": "MIT",
+  "devDependencies": {
+    "@types/node": "^20.11.0",
+    "typescript": "^5.3.3",
+    "ts-node": "^10.9.2"
+  },
+  "dependencies": {
+    "axios": "^1.6.5"
+  }
+}

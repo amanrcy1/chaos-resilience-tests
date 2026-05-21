@@ -1,0 +1,33 @@
+version: '3.8'
+
+services:
+  toxiproxy:
+    image: shopify/toxiproxy:2.7.0
+    ports:
+      - "8474:8474"   # Toxiproxy API
+      - "9001:9001"   # Proxy port for user-service
+      - "9002:9002"   # Proxy port for order-service
+    healthcheck:
+      test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://localhost:8474/version"]
+      interval: 5s
+      timeout: 3s
+      start_period: 3s
+      retries: 3
+    networks:
+      - chaos-network
+
+  api-gateway:
+    environment:
+      - USER_SERVICE_URL=http://toxiproxy:9001
+      - ORDER_SERVICE_URL=http://toxiproxy:9002
+    depends_on:
+      toxiproxy:
+        condition: service_healthy
+      user-service:
+        condition: service_healthy
+      order-service:
+        condition: service_healthy
+
+networks:
+  chaos-network:
+    driver: bridge
